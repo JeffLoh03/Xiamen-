@@ -1,0 +1,36 @@
+{
+  "entities": {
+    "Bee": {
+      "title": "Bee",
+      "description": "A drawn bee in the garden",
+      "type": "object",
+      "properties": {
+        "nickname": {
+          "type": "string",
+          "description": "The name given to the bee"
+        },
+        "imageData": {
+          "type": "string",
+          "description": "Base64 encoded PNG of the drawn bee"
+        },
+        "likes": {
+          "type": "number",
+          "description": "Number of likes the bee has received"
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "description": "When the bee was created"
+        }
+      },
+      "required": ["nickname", "imageData", "likes", "createdAt"]
+    }
+  },
+  "firestore": {
+    "bees/{beeId}": {
+      "schema": {
+        "$ref": "#/entities/Bee"
+      },
+      "description": "Collection of all drawn bees"
+    }
+  }
+}

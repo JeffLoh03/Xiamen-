@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: bees
+    // Document ID: auto-generated
+    // Fields:
+    //   - nickname: string (required, < 50 chars) - The name of the bee
+    //   - imageData: string (required, < 1000000 chars) - Base64 PNG
+    //   - likes: number (required, >= 0) - Like count
+    //   - createdAt: timestamp (required) - Creation time
+    //
+    // ===============================================================
+    
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidBee(data) {
+      return hasOnlyAllowedFields(['nickname', 'imageData', 'likes', 'createdAt']) &&
+             data.nickname is string && data.nickname.size() > 0 && data.nickname.size() < 50 &&
+             data.imageData is string && data.imageData.size() > 0 && data.imageData.size() < 1000000 &&
+             data.likes is number && data.likes >= 0 &&
+             data.createdAt is timestamp;
+    }
+
+    match /bees/{beeId} {
+      // Anyone can read
+      allow read: if true;
+      
+      // Anyone can create a bee
+      allow create: if isValidBee(request.resource.data);
+      
+      // Anyone can update a bee (to like it)
+      allow update: if isValidBee(request.resource.data) &&
+                    // Only allow updating likes
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']) &&
+                    // Likes can only increment or decrement by 1
+                    (request.resource.data.likes == resource.data.likes + 1 || 
+                     request.resource.data.likes == resource.data.likes - 1);
+                     
+      // Anyone can delete a bee (as requested by user)
+      allow delete: if true;
+    }
+  }
+}
